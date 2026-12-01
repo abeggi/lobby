@@ -18,7 +18,9 @@ _FIELDS = (
     "RecursiveItemCount"
 )
 
-_HEADERS = {"X-Emby-Token": JELLYFIN_KEY}
+# Jellyfin 12 disabilita l'autenticazione legacy (X-Emby-Token, api_key),
+# quindi si usa lo schema "MediaBrowser", supportato anche dalle 10.x.
+_HEADERS = {"Authorization": f'MediaBrowser Token="{JELLYFIN_KEY}"'}
 
 
 async def _jf_items(item_type: str) -> list[dict]:
@@ -41,6 +43,11 @@ async def _jf_items(item_type: str) -> list[dict]:
         except httpx.RequestError as e:
             raise HTTPException(502, f"Jellyfin irraggiungibile: {e}")
         except httpx.HTTPStatusError as e:
+            if e.response.status_code in (401, 403):
+                raise HTTPException(
+                    e.response.status_code,
+                    "Jellyfin ha rifiutato la chiave API: controlla JELLYFIN_API_KEY",
+                )
             raise HTTPException(e.response.status_code, f"Jellyfin error: {e}")
 
     return r.json().get("Items", [])
@@ -211,6 +218,11 @@ async def series_counts(series_id: str):
         except httpx.RequestError as e:
             raise HTTPException(502, f"Jellyfin irraggiungibile: {e}")
         except httpx.HTTPStatusError as e:
+            if e.response.status_code in (401, 403):
+                raise HTTPException(
+                    e.response.status_code,
+                    "Jellyfin ha rifiutato la chiave API: controlla JELLYFIN_API_KEY",
+                )
             raise HTTPException(e.response.status_code, f"Jellyfin error: {e}")
 
     return {"seasons": seasons, "episodes": episodes, "seasonNumbers": seasonNumbers}

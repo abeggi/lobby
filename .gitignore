@@ -10,3 +10,5 @@ build/
 *.swp
 *.swo
 .DS_Store
+.lobby.log
+.lobby.pid
