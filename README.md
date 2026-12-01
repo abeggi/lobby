@@ -39,14 +39,16 @@ Poi avvia:
 .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8080
 ```
 
-Oppure usa lo script helper:
+Oppure installa il servizio systemd (consigliato, carica `.env` e riavvia in caso di crash):
 
 ```bash
-./lobby.sh start    # avvia
-./lobby.sh stop     # ferma
-./lobby.sh restart  # riavvia
-./lobby.sh status   # stato
+sudo ./lobby-service.sh install    # installa e avvia
+sudo ./lobby-service.sh status     # stato
+sudo ./lobby-service.sh restart    # riavvia
+sudo ./lobby-service.sh uninstall  # rimuove
 ```
+
+I log vanno nel journal: `journalctl -u lobby -f`.
 
 ## Configurazione
 
@@ -56,7 +58,8 @@ Tutto via variabili d'ambiente (il file `.env` viene caricato automaticamente):
 |---|---|---|
 | `JELLYFIN_URL` | `http://localhost:8096` | sì |
 | `JELLYFIN_API_KEY` | — | sì |
-| `LOBBY_PORT` | `8888` | per lo script lobby.sh |
+| `LOBBY_PORT` | `8888` | no |
+| `LOBBY_HOST` | `0.0.0.0` | no |
 
 ## Endpoint
 

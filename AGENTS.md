@@ -12,11 +12,17 @@ python3 -m venv .venv
 .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8080 --env-file .env
 ```
 
-Or use the helper script (`./lobby.sh start|stop|restart|status`) which sources `.env` automatically.
+Or install the systemd unit (recommended, loads `.env` and restarts on failure):
+
+```bash
+sudo ./lobby-service.sh install
+```
 
 ## Systemd service
 
 `sudo ./lobby-service.sh install|uninstall|start|stop|restart|enable|disable|status`
+
+`install` regenerates `/etc/systemd/system/lobby.service`; `LOBBY_HOST` and `LOBBY_PORT` are expanded from `.env` at start, so changing them only needs a restart, not a reinstall. Logs: `journalctl -u lobby -f`.
 
 ## Config
 
@@ -26,9 +32,10 @@ All via env vars:
 |---|---|---|
 | `JELLYFIN_URL` | `http://localhost:8096` | y |
 | `JELLYFIN_API_KEY` | `""` | y |
-| `LOBBY_PORT` | `8888` | for helper scripts |
+| `LOBBY_PORT` | `8888` | n |
+| `LOBBY_HOST` | `0.0.0.0` | n |
 
-Pass `--env-file .env` to uvicorn, or use the helper scripts which load it automatically.
+The systemd unit loads `.env` via `EnvironmentFile`; for manual runs pass `--env-file .env` to uvicorn.
 
 ## Endpoints
 
@@ -45,5 +52,6 @@ Pass `--env-file .env` to uvicorn, or use the helper scripts which load it autom
 - **Python:** 3.12+
 - No tests, linting, typecheck, or formatter config. No CI.
 - Requires a reachable Jellyfin instance (`JELLYFIN_URL` + `JELLYFIN_API_KEY`).
+- Jellyfin 12 disables legacy auth by default: `X-Emby-Token`/`api_key` are ignored. Requests use `Authorization: MediaBrowser Token="<key>"` (`_HEADERS` in `main.py`), which also works on 10.x.
 - `docs_url=None, redoc_url=None` — no auto-generated API docs.
 - DESIGN.md references a Next.js/React/Tailwind UI that does not match the current vanilla frontend; treat as aspirational/outdated.
